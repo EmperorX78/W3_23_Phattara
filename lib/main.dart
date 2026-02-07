@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:w3_phattara_23/user_model.dart';
 import 'api_service.dart';
 
@@ -33,6 +34,17 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+
+  String formatDate(String dateString) {
+    try {
+      DateTime date = DateTime.parse(dateString);
+
+      return DateFormat('dd/MM/yyyy HH:mm').format(date);
+    } catch (e) {
+      return dateString;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,8 +70,12 @@ class _MyHomePageState extends State<MyHomePage> {
 
           if (snapshot.hasError) {
             return Center(
-              child: Text('เกิดข้อผิดพลาด'),
+              child: Text('เกิดข้อผิดพลาด: ${snapshot.error}'),
             );
+          }
+
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return Center(child: Text('ไม่มีข้อมูล'));
           }
 
           final users = snapshot.data!;
@@ -77,6 +93,7 @@ class _MyHomePageState extends State<MyHomePage> {
                       CircleAvatar(
                         radius: 30,
                         backgroundImage: NetworkImage(user.avatar),
+                        onBackgroundImageError: (_, __) => Icon(Icons.person),
                       ),
                       SizedBox(width: 12),
                       Expanded(
@@ -103,7 +120,8 @@ class _MyHomePageState extends State<MyHomePage> {
                               children: [
                                 Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
                                 SizedBox(width: 4),
-                                Text(user.birthdate),
+
+                                Text(formatDate(user.birthdate)),
                               ],
                             ),
                             SizedBox(height: 2),
